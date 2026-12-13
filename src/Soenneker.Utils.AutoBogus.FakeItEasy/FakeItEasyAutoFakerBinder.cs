@@ -1,8 +1,5 @@
-using Soenneker.Reflection.Cache.Methods;
 using Soenneker.Reflection.Cache.Types;
 using Soenneker.Utils.AutoBogus.Context;
-using System;
-using FakeItEasy;
 
 namespace Soenneker.Utils.AutoBogus.FakeItEasy;
 
@@ -11,8 +8,6 @@ namespace Soenneker.Utils.AutoBogus.FakeItEasy;
 /// </summary>
 public class FakeItEasyAutoFakerBinder : AutoFakerBinder
 {
-    private CachedMethod? _fakeMethod;
-
     /// <summary>
     /// Creates instance.
     /// </summary>
@@ -20,20 +15,12 @@ public class FakeItEasyAutoFakerBinder : AutoFakerBinder
     /// <param name="context">The context.</param>
     /// <param name="cachedType">The cached type.</param>
     /// <returns>The result of the operation.</returns>
+    [global::System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Runtime reflection can require generic instantiations unavailable with Native AOT. Use statically registered types and delegates instead.")]
+    [global::System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Runtime reflection requires members that trimming may remove. Use statically registered metadata instead.")]
     public override TType? CreateInstance<TType>(AutoFakerContext context, CachedType cachedType) where TType : default
     {
         if (cachedType.IsInterface || cachedType.IsAbstract)
-        {
-            if (_fakeMethod == null)
-            {
-                CachedType mockType = context.CacheService.Cache.GetCachedType(typeof(A));
-                _fakeMethod = mockType.GetCachedMethod("Fake", Type.EmptyTypes);
-            }
-
-            CachedMethod? fakeGenericMethod = _fakeMethod!.MakeCachedGenericMethod(cachedType);
-
-            return (TType)fakeGenericMethod!.Invoke(null, []);
-        }
+            return (TType)global::FakeItEasy.Sdk.Create.Fake(cachedType.Type!);
 
         return base.CreateInstance<TType>(context, cachedType);
     }
